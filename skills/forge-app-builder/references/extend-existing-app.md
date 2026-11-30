@@ -10,7 +10,7 @@ Identify the smallest set of affected surfaces before planning edits. Preserve u
 
 ## Choose a compatible change strategy
 
-Prefer the smallest compatible change. Separate migration from feature work when combining them would add unrelated risk or make verification ambiguous.
+When the change adds a module in a new place in a product's UI, run the [module picker](module-picker.md) first, unless SKILL.md's skip rules apply. Prefer the smallest compatible change. Separate migration from feature work when combining them would add unrelated risk or make verification ambiguous.
 
 When considering the Forge module command, confirm its current lifecycle status and compatibility first. While it is non-GA, obtain agreement to that exposure and inspect `forge module add --dry-run` before applying changes. A [module picker](module-picker.md) pick made after the picker says it will use `forge module add` is that agreement. Never use `--force` without explicit approval for the specific overwrites or dependency upgrades.
 

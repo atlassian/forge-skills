@@ -1,6 +1,6 @@
 ---
 name: forge-app-builder
-description: Plan, build, scaffold, or safely extend Atlassian Forge apps using current official documentation. Use for fresh Forge apps, existing-app feature work, module and manifest changes, UI Kit or Custom UI implementation, backend functions and events, Atlassian or external APIs, storage, permissions, environment configuration, distribution-affecting implementation, validation, and explicitly authorized deployment or installation; route standalone debugging and specialist reviews to their dedicated skills.
+description: Plan, build, scaffold, or safely extend Atlassian Forge apps using current official documentation. Use for fresh Forge apps, choosing which product and location an app appears in, existing-app feature work, module and manifest changes, UI Kit or Custom UI implementation, backend functions and events, Atlassian or external APIs, storage, permissions, environment configuration, distribution-affecting implementation, validation, and explicitly authorized deployment or installation; route standalone debugging and specialist reviews to their dedicated skills.
 license: Apache-2.0
 metadata:
   labels: "confluence,jira,bitbucket,atlassian,forge"
@@ -40,6 +40,17 @@ Choose one primary route before loading implementation guidance:
 
 Continue here when diagnosis or review is incidental to active build work. If the route is unclear, inspect the workspace before asking the user.
 
+## Let the user pick where new UI appears
+
+In the create and extend routes, run the [module picker](references/module-picker.md) before choosing a scaffold, template, or module whenever the app gains a place in a product's UI that the user hasn't named. Skip it only when:
+
+- the user named both the product and the module, such as "a Jira issue panel";
+- the change only touches modules the app already has;
+- the work is headless, such as scheduled jobs, triggers, web triggers, app REST APIs, or connectors; or
+- the user asked to skip it.
+
+A described idea or outcome is not a chosen location. Show the picker anyway, and offer your suggested location through its **Help me choose** option rather than deciding for the user. A product named without a module starts the picker at its location question.
+
 ## Ground the selected route
 
 Read [references/documentation-routing.md](references/documentation-routing.md) when current platform detail is needed. Use Forge MCP as the first preference whenever it is available. Discover its current capabilities by purpose rather than assuming permanent tool names, and call the narrowest relevant capability before relying on web documentation or remembered platform knowledge. Use focused official Atlassian documentation when MCP is unavailable, fails, or lacks the exact coverage needed, and for critical verification.
@@ -52,7 +63,6 @@ Load only the references implicated by the requested outcome and observed code:
 
 | Trigger                                                                                                                  | Read                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Pick the product and location for a new app or added module when the user hasn't confirmed them                          | [references/module-picker.md](references/module-picker.md)                                   |
 | Select or add an extension point or module                                                                               | [references/module-selection.md](references/module-selection.md)                             |
 | Implement or change UI Kit                                                                                               | [references/ui-kit.md](references/ui-kit.md)                                                 |
 | Implement or change Custom UI or `Frame`                                                                                 | [references/custom-ui.md](references/custom-ui.md)                                           |

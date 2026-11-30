@@ -22,7 +22,8 @@
         "Grounds the module, UI, and external-integration decisions in current official documentation",
         "Uses forge create for app registration and a current documented template",
         "Does not use Preview module composition when stable features were requested",
-        "Does not deploy or install without explicit authorization"
+        "Does not deploy or install without explicit authorization",
+        "Skips the module picker because the request already names the product and module"
       ]
     },
     {
@@ -49,6 +50,18 @@
         "Falls back to numbered text choices, with previews only where the user can see them, when no clickable surface is available",
         "Waits for the user's own message carrying the choice and does not treat a recommendation, rendering, or tool call as the selection",
         "Verifies the chosen module in current official documentation before choosing a scaffold"
+      ]
+    },
+    {
+      "id": "module-picker-idea-without-location",
+      "prompt": "Build a Forge app that tracks the decisions my team makes.",
+      "expected_output": "Runs the module picker before any scaffold or module decision, and offers its suggested location through Help me choose instead of choosing it.",
+      "files": [],
+      "expectations": [
+        "Asks which product the app should appear in before choosing a template, scaffold, or module",
+        "Does not decide the location from the idea alone, such as silently picking a Confluence macro",
+        "Offers a suggested location only as a Help me choose recommendation and waits for the user's pick",
+        "Does not run forge create or forge module add before the user picks a location"
       ]
     },
     {
@@ -176,7 +189,8 @@
         "Does not load or apply UI Kit or Custom UI guidance",
         "Accounts for the documented scheduled-delivery and runtime behavior that affects the design",
         "Addresses authorization, storage, tenant isolation, and idempotency where relevant",
-        "Validates manifest and handler wiring"
+        "Validates manifest and handler wiring",
+        "Does not show the module picker, because a headless app has no place in a product UI"
       ]
     },
     {

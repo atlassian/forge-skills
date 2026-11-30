@@ -4,7 +4,7 @@ Read this reference only for a new deployable Forge app.
 
 ## Decide before scaffolding
 
-Resolve enough of the architecture to choose an appropriate current scaffold. If the product or app location isn't confirmed yet, run the [module picker](module-picker.md) first and choose the scaffold from its selection record. Retrieve the exact module and scaffolding documentation before selecting a template.
+Resolve enough of the architecture to choose an appropriate current scaffold. Run the [module picker](module-picker.md) first, unless SKILL.md's skip rules apply, and choose the scaffold from its selection record. Retrieve the exact module and scaffolding documentation before selecting a template.
 
 Check prerequisites only when creation is imminent. Retrieve current requirements, then inspect Node.js, Forge CLI, and authentication state. If login is required, direct the user to run `forge login` interactively without sharing credentials.
 

@@ -1,6 +1,6 @@
 # Module picker
 
-Read this reference when a new app, or a module added to an existing app, still needs a product and location the user hasn't confirmed. A request that already names both, such as "a Jira issue panel", skips the picker and goes straight to [module selection](module-selection.md).
+SKILL.md runs this picker by default whenever a new app, or a module added to an existing app, gains a place in a product's UI that the user hasn't named. Its "Let the user pick where new UI appears" section lists when to skip it.
 
 The picker settles where the app appears, then adds that module with `forge module add`. Once you've told the user a pick does this, the click is their go-ahead. Registering a new app, accepting the Forge terms, overwriting files, deploying, installing, and site access keep their own gates.
 
