@@ -338,6 +338,22 @@ class TestWidget(unittest.TestCase):
         with self.assertRaises(mp.PickerError):
             mp.widget(self.catalog, "bitbucket", refs=[], offline=True)
 
+    def test_refs_prefer_the_last_commit_that_changed_the_view(self):
+        calls = []
+        def fake_git(picker_dir, *args):
+            calls.append(args)
+            return {"log": "a" * 40, "rev-parse": "b" * 40}[args[0]]
+        with patch("scripts.module_picker._git_commit", side_effect=fake_git):
+            refs = mp.cdn_refs(self.catalog, mp.PICKER_DIR, "ui/claude/jira.html")
+        self.assertEqual(refs, ["a" * 40, "b" * 40, "main"])
+        self.assertEqual(calls[0], ("log", "-1", "--format=%H", "--", "ui/claude/jira.html"))
+
+    def test_refs_skip_duplicates_and_missing_git(self):
+        with patch("scripts.module_picker._git_commit", return_value=None):
+            self.assertEqual(mp.cdn_refs(self.catalog, mp.PICKER_DIR, "ui/claude/jira.html"), ["main"])
+        with patch("scripts.module_picker._git_commit", return_value="c" * 40):
+            self.assertEqual(mp.cdn_refs(self.catalog, mp.PICKER_DIR, "ui/claude/jira.html"), ["c" * 40, "main"])
+
     def test_catalog_cdn_points_at_this_skill(self):
         cdn = self.catalog["cdn"]
         self.assertEqual(cdn["repository"], "atlassian/forge-skills")

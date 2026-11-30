@@ -144,19 +144,32 @@ def fragment(catalog: Dict, product: Optional[str], host: str,
     return {"product": entry["label"], "host": host, "path": str(path)}
 
 
-def cdn_refs(catalog: Dict, picker_dir: Path = PICKER_DIR) -> List[str]:
-    """Refs to try on the CDN: this checkout's commit (if any), then the catalog's refs."""
-    refs: List[str] = []
+def _git_commit(picker_dir: Path, *args: str) -> Optional[str]:
     try:
-        head = subprocess.run(
-            ["git", "-C", str(picker_dir), "rev-parse", "HEAD"],
+        done = subprocess.run(
+            ["git", "-C", str(picker_dir), *args],
             capture_output=True, text=True, timeout=5, check=False,
         )
-        commit = head.stdout.strip()
-        if head.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", commit):
-            refs.append(commit)
     except (OSError, subprocess.SubprocessError):
-        pass
+        return None
+    commit = done.stdout.strip()
+    return commit if done.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", commit) else None
+
+
+def cdn_refs(catalog: Dict, picker_dir: Path = PICKER_DIR, relative: Optional[str] = None) -> List[str]:
+    """Refs to try on the CDN, most specific first.
+
+    The last commit that changed the view stays valid while later commits touch other
+    files, even before they're pushed. Then this checkout's HEAD, then the catalog's refs.
+    """
+    refs: List[str] = []
+    candidates = []
+    if relative:
+        candidates.append(_git_commit(picker_dir, "log", "-1", "--format=%H", "--", relative))
+    candidates.append(_git_commit(picker_dir, "rev-parse", "HEAD"))
+    for commit in candidates:
+        if commit and commit not in refs:
+            refs.append(commit)
     for ref in catalog.get("cdn", {}).get("refs", []):
         if ref not in refs:
             refs.append(ref)
@@ -207,7 +220,7 @@ def widget(catalog: Dict, product: Optional[str], picker_dir: Path = PICKER_DIR,
         return {**inline, "reason": "Network check skipped."}
     relative = f"ui/claude/{entry['id']}.html"
     tried = []
-    for ref in (list(refs) if refs is not None else cdn_refs(catalog, picker_dir)):
+    for ref in (list(refs) if refs is not None else cdn_refs(catalog, picker_dir, relative)):
         url = cdn_url(catalog, ref, relative)
         try:
             remote = fetch(url)
