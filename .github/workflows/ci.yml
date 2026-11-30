@@ -28,6 +28,36 @@ jobs:
         working-directory: skills/forge-app-builder
         run: python -m unittest discover -s tests -v
 
+  module-picker:
+    name: Module picker views
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: skills/forge-app-builder/assets/module-picker/src
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install pinned build dependencies
+        run: npm ci --ignore-scripts
+
+      # The skill ships prebuilt views and an MCP server; the committed files must match the source.
+      - name: Rebuild views and server
+        run: npm run build
+
+      - name: Check committed views match the build
+        run: |
+          git status --porcelain -- ..
+          test -z "$(git status --porcelain -- ..)"
+
+      - name: Run tests
+        run: npm test
+
   security-review:
     name: Security review rule packs
     runs-on: ubuntu-latest

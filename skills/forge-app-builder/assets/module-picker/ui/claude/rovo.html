@@ -1,0 +1,43 @@
+<style>
+.forge-picker {
+  --bg:light-dark(#F6F7F9,#0D0F11);--tile:light-dark(#FFFFFF,#101214);
+  --shell:light-dark(#E9ECF1,#25282D);--pane:light-dark(#F8F9FB,#1C1F23);
+  --edge:light-dark(#CCD2DC,#3B4047);--bar:light-dark(#B0BAC7,#535960);
+  --muted:light-dark(#D9DFE7,#353A41);--ink:light-dark(#242931,#E6E8EC);
+  --sub:light-dark(#626C79,#9DA5AF);--blue:light-dark(#467CC8,#81ACEC);
+  --wash:light-dark(#DCE9FB,#304D75);--bluebar:light-dark(#7AA3DE,#6F9BD9);
+  --logotile:#434A54;--logo:#FFFFFF;
+  color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:transparent
+}
+.forge-picker *{box-sizing:border-box}
+.forge-picker .fp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px}
+.forge-picker .fp-choice{display:block;text-align:left;min-width:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit}
+.forge-picker .fp-choice>.fp-scene{width:100%;height:auto;display:block}
+.forge-picker .fp-choice:hover .fp-frame{stroke:var(--sub);stroke-width:2}
+.forge-picker .fp-choice[aria-pressed="true"] .fp-frame{stroke:var(--blue);stroke-width:2.5}
+.forge-picker .fp-choice:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.forge-picker .fp-caption{display:flex;gap:9px;margin:7px 8px 0;align-items:flex-start}
+.forge-picker .fp-number{display:grid;place-items:center;width:19px;height:19px;flex:0 0 19px;border:1px solid var(--sub);border-radius:50%;font-size:11px;line-height:1;color:var(--sub);margin-top:1px}
+.forge-picker .fp-choice[aria-pressed="true"] .fp-number{background:var(--blue);border-color:var(--blue);color:light-dark(#FFFFFF,#0D0F11)}
+.forge-picker .fp-name{display:block;font-size:14px;line-height:1.4;font-weight:500}
+.forge-picker .fp-description{display:block;font-size:12px;line-height:1.5;color:var(--sub);margin-top:3px}
+.forge-picker .fp-status{margin-top:16px;font-size:13px;line-height:1.5;color:var(--sub)}
+.forge-picker [hidden]{display:none!important}
+@media(max-width:540px){.forge-picker .fp-grid{grid-template-columns:1fr}}
+.forge-picker{color-scheme:light dark;font-family:var(--font-sans,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif)}
+:root[data-mode="dark"] .forge-picker{color-scheme:dark}
+:root[data-mode="light"] .forge-picker{color-scheme:light}
+</style>
+<div id="forge-module-picker" class="forge-picker" data-product="rovo" data-product-label="Rovo" data-version="1.0.0" aria-label="Choose a Rovo module">
+<div class="fp-grid">
+<button type="button" class="fp-choice cursor-interaction" data-id="rovo-agent" data-module="rovo:agent" data-name="Rovo agent" aria-pressed="false" aria-label="Choose Rovo agent: A chat panel beside your work">
+<svg class="fp-scene" xmlns="http://www.w3.org/2000/svg" viewBox="28 18 424 264" role="img" aria-label="Rovo agent"><title>Rovo agent</title><desc>A Rovo conversation shown as a right-side panel on a product-neutral page. The blue reply represents agent output; rovo:agent configures the agent, not the surrounding chat interface.</desc><rect class="fp-frame" x="38" y="28" width="404" height="244" rx="12" fill="var(--shell)" stroke="var(--edge)" stroke-width="1.5"/><rect x="39" y="66" width="402" height="194" rx="0" fill="var(--pane)"/><rect x="39" y="252" width="402" height="19" rx="10" fill="var(--pane)"/><line x1="39" y1="66" x2="441" y2="66" stroke="var(--edge)" stroke-width="1.5" stroke-linecap="round"/><rect x="290" y="42" width="81" height="9" rx="4" fill="var(--muted)"/><circle cx="420" cy="47" r="6" fill="var(--bar)"/><rect x="39" y="67" width="61" height="193" rx="0" fill="var(--shell)"/><rect x="52" y="88" width="33" height="6" rx="3" fill="var(--muted)"/><rect x="52" y="109" width="27" height="6" rx="3" fill="var(--muted)"/><rect x="52" y="130" width="32" height="6" rx="3" fill="var(--muted)"/><rect x="52" y="151" width="23" height="6" rx="3" fill="var(--muted)"/><rect x="53" y="231" width="20" height="8" rx="3" fill="var(--muted)"/><rect x="116" y="90" width="125" height="10" rx="4" fill="var(--bar)"/><rect x="116" y="115" width="130" height="5" rx="3" fill="var(--muted)"/><rect x="116" y="129" width="110" height="5" rx="3" fill="var(--muted)"/><rect x="116" y="155" width="132" height="60" rx="4" fill="var(--shell)"/><rect x="116" y="229" width="123" height="5" rx="3" fill="var(--muted)"/><rect x="116" y="243" width="85" height="5" rx="3" fill="var(--muted)"/><rect x="266" y="77" width="165" height="184" rx="9" fill="var(--shell)" stroke="var(--edge)" stroke-width="1.5"/><text x="278" y="101" font-family="Arial,sans-serif" font-size="17" font-weight="500" fill="var(--ink)">Rovo</text><line x1="278" y1="112" x2="419" y2="112" stroke="var(--edge)" stroke-width="1.5" stroke-linecap="round"/><rect x="319" y="123" width="99" height="26" rx="7" fill="var(--muted)"/><rect x="329" y="132" width="79" height="4" rx="3" fill="var(--bar)"/><rect x="329" y="140" width="56" height="4" rx="3" fill="var(--bar)"/><circle cx="282" cy="169" r="5" fill="var(--bluebar)"/><rect x="294" y="159" width="124" height="57" rx="5" fill="var(--wash)" stroke="var(--blue)" stroke-width="2"/><rect x="304" y="171" width="103" height="5" rx="3" fill="var(--bluebar)"/><rect x="304" y="183" width="94" height="5" rx="3" fill="var(--bluebar)"/><rect x="304" y="195" width="70" height="5" rx="3" fill="var(--bluebar)"/><rect x="277" y="231" width="143" height="20" rx="6" fill="var(--pane)" stroke="var(--edge)" stroke-width="1.5"/><rect x="286" y="239" width="68" height="4" rx="2" fill="var(--muted)"/><circle cx="410" cy="241" r="4" fill="var(--bar)"/></svg>
+<span class="fp-caption"><span class="fp-number" aria-hidden="true">1</span><span><span class="fp-name">Rovo agent</span><span class="fp-description">A chat panel beside your work</span></span></span>
+</button>
+</div>
+<div class="fp-status" aria-live="polite" hidden></div>
+</div>
+<script>
+(()=>{function p(t,d){let i=[...t.querySelectorAll("button[data-module]")],c=t.querySelector(".fp-status"),r=t.dataset.product,s=!1;function l(n){i.forEach((e,o)=>{let a=e.dataset.module===n;e.setAttribute("aria-pressed",String(a)),e.querySelector(".fp-number").textContent=a?"\u2713":String(o+1)})}function u(n){n?.productId===r&&n.pickerVersion===t.dataset.version&&i.some(e=>e.dataset.module===n.moduleKey)&&l(n.moduleKey)}return d.restore?.(u),t.addEventListener("click",async n=>{let e=n.target.closest?.("button[data-module]");if(!e||!t.contains(e)||s)return;s=!0;let o={schemaVersion:1,pickerVersion:t.dataset.version,productId:r,product:t.dataset.productLabel,moduleId:e.dataset.id,moduleKey:e.dataset.module,moduleName:e.dataset.name,source:"bundled-catalog",selectionMethod:"user-click",capabilityCheck:"pending"};l(o.moduleKey),c.hidden=!0;try{Promise.resolve(d.save?.(o)).catch(()=>{})}catch{}try{let a=`Add ${o.product} \u2192 ${o.moduleName} (${o.moduleKey}) to my Forge app.`,m=await d.send(a,o);m?.notice&&(c.textContent=m.notice,c.hidden=!1)}catch{c.textContent=`${o.moduleName} is highlighted. Reply \u201C${o.moduleName}\u201D in the chat to continue.`,c.hidden=!1}finally{s=!1}}),{restore:u}}var h=document.getElementById("forge-module-picker");p(h,{async send(t){if(typeof globalThis.sendPrompt!="function")throw new Error("Chat callback unavailable");await globalThis.sendPrompt(t)}});})();
+
+</script>

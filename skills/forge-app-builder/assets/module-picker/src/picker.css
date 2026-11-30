@@ -1,0 +1,25 @@
+.forge-picker {
+  --bg:light-dark(#F6F7F9,#0D0F11);--tile:light-dark(#FFFFFF,#101214);
+  --shell:light-dark(#E9ECF1,#25282D);--pane:light-dark(#F8F9FB,#1C1F23);
+  --edge:light-dark(#CCD2DC,#3B4047);--bar:light-dark(#B0BAC7,#535960);
+  --muted:light-dark(#D9DFE7,#353A41);--ink:light-dark(#242931,#E6E8EC);
+  --sub:light-dark(#626C79,#9DA5AF);--blue:light-dark(#467CC8,#81ACEC);
+  --wash:light-dark(#DCE9FB,#304D75);--bluebar:light-dark(#7AA3DE,#6F9BD9);
+  --logotile:#434A54;--logo:#FFFFFF;
+  color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:transparent
+}
+.forge-picker *{box-sizing:border-box}
+.forge-picker .fp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px}
+.forge-picker .fp-choice{display:block;text-align:left;min-width:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--ink);font:inherit}
+.forge-picker .fp-choice>.fp-scene{width:100%;height:auto;display:block}
+.forge-picker .fp-choice:hover .fp-frame{stroke:var(--sub);stroke-width:2}
+.forge-picker .fp-choice[aria-pressed="true"] .fp-frame{stroke:var(--blue);stroke-width:2.5}
+.forge-picker .fp-choice:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.forge-picker .fp-caption{display:flex;gap:9px;margin:7px 8px 0;align-items:flex-start}
+.forge-picker .fp-number{display:grid;place-items:center;width:19px;height:19px;flex:0 0 19px;border:1px solid var(--sub);border-radius:50%;font-size:11px;line-height:1;color:var(--sub);margin-top:1px}
+.forge-picker .fp-choice[aria-pressed="true"] .fp-number{background:var(--blue);border-color:var(--blue);color:light-dark(#FFFFFF,#0D0F11)}
+.forge-picker .fp-name{display:block;font-size:14px;line-height:1.4;font-weight:500}
+.forge-picker .fp-description{display:block;font-size:12px;line-height:1.5;color:var(--sub);margin-top:3px}
+.forge-picker .fp-status{margin-top:16px;font-size:13px;line-height:1.5;color:var(--sub)}
+.forge-picker [hidden]{display:none!important}
+@media(max-width:540px){.forge-picker .fp-grid{grid-template-columns:1fr}}

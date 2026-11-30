@@ -52,6 +52,7 @@ Load only the references implicated by the requested outcome and observed code:
 
 | Trigger                                                                                                                  | Read                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Pick the product and location for a new app or added module when the user hasn't confirmed them                          | [references/module-picker.md](references/module-picker.md)                                   |
 | Select or add an extension point or module                                                                               | [references/module-selection.md](references/module-selection.md)                             |
 | Implement or change UI Kit                                                                                               | [references/ui-kit.md](references/ui-kit.md)                                                 |
 | Implement or change Custom UI or `Frame`                                                                                 | [references/custom-ui.md](references/custom-ui.md)                                           |

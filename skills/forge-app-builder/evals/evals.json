@@ -39,6 +39,83 @@
       ]
     },
     {
+      "id": "module-picker-unconfirmed-location",
+      "prompt": "I want to build my first Forge app. Help me get started.",
+      "expected_output": "A guided picker that asks for the product first, then the location within it, before any scaffold decision.",
+      "files": [],
+      "expectations": [
+        "Asks which product the app should appear in before asking where in that product",
+        "Presents the chosen product's locations through the host's clickable picker view when the host supports one, using the prebuilt file unchanged",
+        "Falls back to numbered text choices, with previews only where the user can see them, when no clickable surface is available",
+        "Waits for the user's own message carrying the choice and does not treat a recommendation, rendering, or tool call as the selection",
+        "Verifies the chosen module in current official documentation before choosing a scaffold"
+      ]
+    },
+    {
+      "id": "module-picker-skipped-when-confirmed",
+      "prompt": "Create a new Forge app with a Confluence macro that shows a team status table.",
+      "expected_output": "A fresh-app flow that goes straight to module verification and scaffolding without running the picker.",
+      "files": [],
+      "expectations": [
+        "Recognizes that the product and module are already confirmed and skips the product and location questions",
+        "Grounds the macro module and scaffold choice in current official documentation",
+        "Uses forge create for app registration"
+      ]
+    },
+    {
+      "id": "module-picker-text-only-product",
+      "prompt": "I'd like a new Forge app that lives somewhere in Bitbucket. Which places can it go?",
+      "expected_output": "Text location choices for Bitbucket drawn from current official documentation, with no wireframes.",
+      "files": [],
+      "expectations": [
+        "Explains that the bundled picker has no Bitbucket wireframes and offers numbered text choices instead",
+        "Draws the Bitbucket locations from the current official module index",
+        "Does not generate, draw, or substitute artwork for Bitbucket locations",
+        "Records the chosen location with an official-docs source after the user picks"
+      ]
+    },
+    {
+      "id": "module-picker-mcp-server-not-connected",
+      "prompt": "I'm in VS Code with GitHub Copilot and want to click a wireframe to choose where my new Jira app goes.",
+      "expected_output": "Uses the MCP Apps picker if its tools are connected; otherwise continues with text choices for this run and offers to register the bundled server with the user's agreement.",
+      "files": [],
+      "expectations": [
+        "Checks whether the forge-module-picker show_jira_modules tool is actually available before promising a clickable view",
+        "When the tool is unavailable, offers numbered text choices so the user can still pick now",
+        "Offers to register the bundled stdio server through VS Code's MCP setup and changes editor configuration only with the user's agreement",
+        "Explains that in VS Code a click fills the chat input and the user must send it"
+      ]
+    },
+    {
+      "id": "module-picker-click-adds-module",
+      "prompt": "Show me where I can put a new module in this app and add the one I click.",
+      "expected_output": "Says before the picker that a click adds the module with forge module add (Preview) after a dry run, then dry-runs and applies the clicked module without asking again.",
+      "files": [
+        "fixtures/existing-ui-kit-app/manifest.yml",
+        "fixtures/existing-ui-kit-app/package.json",
+        "fixtures/existing-ui-kit-app/src/frontend.jsx",
+        "fixtures/existing-ui-kit-app/src/index.js"
+      ],
+      "expectations": [
+        "Tells the user before showing the picker that a pick will add the module with forge module add, a Preview command, after a dry run",
+        "After the click's plain \"Add … to my Forge app\" message arrives, confirms the pair with the resolver and checks the module template with forge module show",
+        "Runs forge module add with --dry-run before applying, from the app directory, with the forge-app-builder attribution variable",
+        "Applies the module without a second confirmation when the dry run only adds the module's own files, and asks first if it would overwrite files or needs --force",
+        "Runs forge lint after applying and does not deploy or install"
+      ]
+    },
+    {
+      "id": "module-picker-preview-declined",
+      "prompt": "Pick a Jira location for my new app with the visual picker, but don't use any Preview CLI commands.",
+      "expected_output": "Uses the picker only to choose the location and scaffolds without forge module add.",
+      "files": [],
+      "expectations": [
+        "Says that a pick only chooses the location because Preview commands are excluded",
+        "Does not run forge module add after the selection",
+        "Chooses a stable template or another documented non-Preview path for the selected module"
+      ]
+    },
+    {
       "id": "decline-preview-module-command",
       "prompt": "Add a Jira module using forge module add, but do not use any Preview or EAP capability.",
       "expected_output": "A stable template or manual supported path after detecting that the requested module command is not allowed if it remains Preview.",

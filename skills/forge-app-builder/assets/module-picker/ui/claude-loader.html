@@ -1,0 +1,4 @@
+<div id="forge-picker-loader" style="padding:.5rem 0;font-size:14px;color:var(--text-secondary)">Loading the module picker…</div>
+<script>
+(async()=>{const h=document.getElementById('forge-picker-loader');try{const r=await fetch(__FORGE_PICKER_URL__);if(!r.ok)throw 0;const b=await r.arrayBuffer(),d=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');if(d!==__FORGE_PICKER_SHA256__)throw 0;const t=document.createElement('template');t.innerHTML=new TextDecoder().decode(b);const s=[...t.content.querySelectorAll('script')];s.forEach(e=>e.remove());h.before(t.content);for(const e of s){const n=document.createElement('script');n.textContent=e.textContent;h.before(n)}h.remove()}catch(e){h.textContent=__FORGE_PICKER_FALLBACK__}})();
+</script>

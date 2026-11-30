@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "reviewedAt": "2026-11-27",
+  "question": "What product would you like your app to appear in?",
+  "moduleQuestion": "Where in {product} would you like your app to appear?",
+  "moduleQuestionOverrides": {
+    "rovo": "Choose your Rovo starting point"
+  },
+  "cdn": {
+    "repository": "atlassian/forge-skills",
+    "path": "skills/forge-app-builder/assets/module-picker",
+    "refs": [
+      "main"
+    ]
+  },
+  "products": [
+    {
+      "id": "jira",
+      "label": "Jira",
+      "kind": "product",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/index-jira/",
+      "wireframesIncluded": true
+    },
+    {
+      "id": "confluence",
+      "label": "Confluence",
+      "kind": "product",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/index-confluence/",
+      "wireframesIncluded": true
+    },
+    {
+      "id": "bitbucket",
+      "label": "Bitbucket",
+      "kind": "product",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/index-bitbucket/",
+      "wireframesIncluded": false
+    },
+    {
+      "id": "compass",
+      "label": "Compass",
+      "kind": "product",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/index-compass/",
+      "wireframesIncluded": false
+    },
+    {
+      "id": "jira-service-management",
+      "label": "Jira Service Management",
+      "kind": "product",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/index-jsm/",
+      "wireframesIncluded": false
+    },
+    {
+      "id": "customer-service-management",
+      "label": "Customer Service Management",
+      "kind": "product",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/index-csm/",
+      "wireframesIncluded": false
+    },
+    {
+      "id": "global",
+      "label": "Global",
+      "kind": "destination",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/global-ui/",
+      "wireframesIncluded": true
+    },
+    {
+      "id": "rovo",
+      "label": "Rovo",
+      "kind": "product",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-agent/",
+      "wireframesIncluded": true
+    }
+  ],
+  "modules": [
+    {
+      "id": "jira-issue-panel",
+      "product": "Jira",
+      "name": "Issue panel",
+      "key": "jira:issuePanel",
+      "subtitle": "Main content, above activity",
+      "description": "Shown after the app button is opened. The blue panel is above the issue activity area.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-issue-panel/",
+      "productId": "jira",
+      "assets": {
+        "light": "light/jira-issue-panel.svg",
+        "dark": "dark/jira-issue-panel.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "jira-issue-activity",
+      "product": "Jira",
+      "name": "Issue activity",
+      "key": "jira:issueActivity",
+      "subtitle": "A tab in the activity area",
+      "description": "A dedicated tab and content area within issue activity.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-issue-activity/",
+      "productId": "jira",
+      "assets": {
+        "light": "light/jira-issue-activity.svg",
+        "dark": "dark/jira-issue-activity.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "jira-custom-field",
+      "product": "Jira",
+      "name": "Custom field",
+      "key": "jira:customField",
+      "subtitle": "One field on an issue",
+      "description": "A field created by the app. An administrator must add it to screens; the position shown is illustrative.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-custom-field/",
+      "productId": "jira",
+      "assets": {
+        "light": "light/jira-custom-field.svg",
+        "dark": "dark/jira-custom-field.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "jira-custom-field-type",
+      "product": "Jira",
+      "name": "Custom field type",
+      "key": "jira:customFieldType",
+      "subtitle": "A reusable type for many fields",
+      "description": "A field type lets administrators create multiple fields. Repeated blue rows represent instances, not fixed placements.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-custom-field-type/",
+      "productId": "jira",
+      "assets": {
+        "light": "light/jira-custom-field-type.svg",
+        "dark": "dark/jira-custom-field-type.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "jira-issue-context",
+      "product": "Jira",
+      "name": "Issue context",
+      "key": "jira:issueContext",
+      "subtitle": "A collapsible sidebar panel",
+      "description": "An expandable panel under the built-in fields in the right sidebar, shown expanded.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-issue-context/",
+      "productId": "jira",
+      "assets": {
+        "light": "light/jira-issue-context.svg",
+        "dark": "dark/jira-issue-context.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "jira-issue-action",
+      "product": "Jira",
+      "name": "Issue action",
+      "key": "jira:issueAction",
+      "subtitle": "An action that opens a dialog",
+      "description": "A menu item in the issue more-actions menu opens a modal. The diagram pairs the entry point with the resulting dialog.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-issue-action/",
+      "productId": "jira",
+      "assets": {
+        "light": "light/jira-issue-action.svg",
+        "dark": "dark/jira-issue-action.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "confluence-page-banner",
+      "product": "Confluence",
+      "name": "Page banner",
+      "key": "confluence:pageBanner",
+      "subtitle": "A banner above the page",
+      "description": "A wide banner above the content title, shown within a simplified page view.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/confluence-page-banner/",
+      "productId": "confluence",
+      "assets": {
+        "light": "light/confluence-page-banner.svg",
+        "dark": "dark/confluence-page-banner.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "confluence-content-byline-item",
+      "product": "Confluence",
+      "name": "Content byline item",
+      "key": "confluence:contentBylineItem",
+      "subtitle": "An item beneath the title",
+      "description": "An entry beside contributor metadata beneath the title. Selecting the entry can open a dialog.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/confluence-content-byline-item/",
+      "productId": "confluence",
+      "assets": {
+        "light": "light/confluence-content-byline-item.svg",
+        "dark": "dark/confluence-content-byline-item.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "confluence-macro",
+      "product": "Confluence",
+      "name": "Macro",
+      "key": "macro",
+      "subtitle": "An embed in the page body",
+      "description": "Content placed by the author in the page body. The illustrated position is an example, not a fixed slot.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/macro/",
+      "productId": "confluence",
+      "assets": {
+        "light": "light/confluence-macro.svg",
+        "dark": "dark/confluence-macro.svg"
+      },
+      "availability": "verify-at-selection",
+      "cliModuleType": "confluence:macro"
+    },
+    {
+      "id": "confluence-content-action",
+      "product": "Confluence",
+      "name": "Content action",
+      "key": "confluence:contentAction",
+      "subtitle": "A page action that opens a dialog",
+      "description": "An entry in the page more-actions menu opens a modal dialog. Entry point and result are shown together.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/confluence-content-action/",
+      "productId": "confluence",
+      "assets": {
+        "light": "light/confluence-content-action.svg",
+        "dark": "dark/confluence-content-action.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "confluence-context-menu",
+      "product": "Confluence",
+      "name": "Context menu",
+      "key": "confluence:contextMenu",
+      "subtitle": "An action on selected text",
+      "description": "Selecting text reveals a contextual menu. The app entry opens an inline dialog; this thumbnail shows the entry point.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/confluence-context-menu/",
+      "productId": "confluence",
+      "assets": {
+        "light": "light/confluence-context-menu.svg",
+        "dark": "dark/confluence-context-menu.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "confluence-custom-content",
+      "product": "Confluence",
+      "name": "Custom content",
+      "key": "confluence:customContent",
+      "subtitle": "A new kind of content",
+      "description": "Registers a content type alongside built-in content. Cards illustrate content items, not a fixed page location or guaranteed sidebar entry.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/confluence-custom-content/",
+      "productId": "confluence",
+      "assets": {
+        "light": "light/confluence-custom-content.svg",
+        "dark": "dark/confluence-custom-content.svg"
+      },
+      "availability": "verify-at-selection"
+    },
+    {
+      "id": "global-global-page",
+      "product": "Global",
+      "name": "Global page",
+      "key": "global:ui",
+      "subtitle": "A page in the suite navigation",
+      "description": "A standalone app experience with platform navigation, mapped to global:ui (Preview). The highlighted left-nav item is an illustrative app page. Product branding is omitted in this wireframe; a real app can show its own title.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/global-ui/",
+      "productId": "global",
+      "assets": {
+        "light": "light/global-global-page.svg",
+        "dark": "dark/global-global-page.svg"
+      },
+      "availability": "Preview"
+    },
+    {
+      "id": "rovo-agent",
+      "product": "Rovo",
+      "name": "Rovo agent",
+      "key": "rovo:agent",
+      "subtitle": "A chat panel beside your work",
+      "description": "A Rovo conversation shown as a right-side panel on a product-neutral page. The blue reply represents agent output; rovo:agent configures the agent, not the surrounding chat interface.",
+      "docs": "https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-agent/",
+      "productId": "rovo",
+      "assets": {
+        "light": "light/rovo-agent.svg",
+        "dark": "dark/rovo-agent.svg"
+      },
+      "availability": "verify-at-selection"
+    }
+  ],
+  "coverage": "14-module visual pilot; other product choices use current official documentation and text options.",
+  "productNotes": "Global is a suite destination. Jira includes Jira Software and Jira dashboards. Automation, Forge and Teamwork Graph are capability groups, not separate visual product destinations. Atlassian Home is not advertised as a verified destination by this release."
+}

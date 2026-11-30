@@ -23,6 +23,7 @@ Adjust the target path for your tool (`.claude/skills/`, `.agents/skills/`, etc.
 
 - **Automated workflow** — Discovers dev spaces, creates apps with `forge create`, deploys and installs
 - **Module selection** — Guidance for Jira panels, Confluence macros, dashboard gadgets, Rovo agents, and more
+- **Click-to-select module picker** — When the product or location is still open, asks "which product?", then shows that product's locations as clickable wireframes. A click is the go-ahead: the agent checks a `forge module add` dry run, then adds the module to the app. It ships prebuilt views for Claude's inline widget, Codex desktop, and MCP Apps hosts (VS Code / GitHub Copilot, Cursor, Claude Desktop) through a bundled stdio server. A catalog of 14 starter modules sits in `assets/module-picker/`, with a read-only resolver in `scripts/module_picker.py`. It falls back to text in terminals
 - **Helper scripts** — Python scripts for dev spaces, templates, and deployment
 - **Reference docs** — CLI workflow, module selector, project setup
 
