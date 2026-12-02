@@ -16,7 +16,7 @@ Scope & Signals
   - `eval(userScript)`
   - `new Function('param', userScript)`
   - `new AsyncFunction('param', userScript)` (AsyncFunction = `async function(){}.constructor`)
-- Not code execution on the Forge backend: `setTimeout` and `setInterval` require a function. A string callback throws `TypeError` and is not evaluated. A string timer is script execution only in a browser, so review it with the Custom UI XSS checks rather than as backend RCE.
+- Native Node.js `setTimeout` and `setInterval` do not evaluate string callbacks, so a string argument alone is not backend code injection. Timers are not categorically safe: review callbacks that may outlive the invocation for retained tenant data, mutable global state, and delayed API/storage operations. Await asynchronous work before returning; use Forge Async Events for work that must continue afterward. Browser string timers remain potential XSS sinks.
 - Node `vm` module (not a security boundary - treat like `eval` for untrusted code):
   - `vm.runInNewContext(script, context)`
   - `vm.createContext()` + `vm.runInContext()`
