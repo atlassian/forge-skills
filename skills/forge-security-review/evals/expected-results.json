@@ -36,6 +36,8 @@
     "forge-asapp-query-in-request-body": 1,
     "forge-asapp-user-input-in-path": 3,
     "forge-atlassian-api-token-basic-auth": 2,
+    "forge-atlassian-credential-usage": 5,
+    "forge-atlassian-oauth-token-exchange": 2,
     "forge-bitbucket-basic-auth-credential": 1,
     "forge-bridge-product-data-then-html-sink": 1,
     "forge-bridge-product-data-to-html-sink": 1,

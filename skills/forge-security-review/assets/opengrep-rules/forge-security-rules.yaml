@@ -2620,3 +2620,147 @@ rules:
     - pattern-regex: "\"scripts\"\\s*:\\s*\\[[^\\]]*\"'?unsafe-(eval|inline)'?\""
     - pattern-regex: "(?ms)^\\s*scripts:\\s*\\n(?:\\s*-\\s[^\\n]*\\n)*?\\s*-\\s*['\"]?unsafe-(eval|inline)['\"]?\\s*(?:#[^\\n]*)?$"
     - pattern-regex: "(?m)^\\s*scripts:\\s*\\[(?:[^\\]\\n]*,)?\\s*['\"]?unsafe-(eval|inline)['\"]?\\s*[,\\]]"
+
+# ---------------------------------------------------------------------------------------------
+# Atlassian account or organisation credential used by the app
+# Companion to forge-atlassian-api-token-basic-auth, which reports Basic auth and the plain
+# apiToken constant. This rule reports the other ways an app handles such a credential: a Bearer
+# header, a secret read by name, a hardcoded literal, or base64 encoding. Names that match:
+#   - atlassianApiToken, atlassian_token
+#   - a personal access token or organisation API key whose name also says atlassian, jira,
+#     confluence or bitbucket
+#   - an organisation API key under a name made only of neutral words (orgApiKey, ORG_API_KEY,
+#     admin:org-api-key:v1), in the secret-read, hardcoded and base64 shapes. "Organisation API
+#     key" is the Atlassian admin credential; a name with a vendor word in it (vendorOrgApiKey)
+#     does not match.
+# A plain personalAccessToken is any provider's credential, and so is a plain orgApiKey in a
+# Bearer header: those match only when the request goes to an Atlassian host.
+# ---------------------------------------------------------------------------------------------
+- id: forge-atlassian-credential-usage
+  languages: [javascript, typescript]
+  severity: ERROR
+  message: >
+    The app handles an Atlassian account API token, personal access token or organisation API
+    key itself: it sends one as a Bearer credential, reads one from secret storage, embeds one
+    in code or encodes one for a header. These are long-lived credentials that act with the
+    full rights of their owner and bypass the app's declared scopes. Use api.asUser() /
+    api.asApp() with manifest scopes instead of collecting or embedding them. If a hardcoded
+    value is real, revoke it.
+  metadata:
+    skill_rule: "assets/security-rules/forge-secrets-storage/hardcoded-secrets.mdc"
+    cwe: ["CWE-522", "CWE-798"]
+    confidence: HIGH
+    security-severity: "8.0"
+    forge_surface: "Atlassian account and organisation credentials"
+  paths:
+    exclude:
+      - "**/node_modules/**"
+      - "**/dist/**"
+      - "**/build/**"
+      - "**/__tests__/**"
+      - "**/*.test.js"
+      - "**/*.test.ts"
+      - "**/*.spec.js"
+      - "**/*.spec.ts"
+  pattern-either:
+    # Bearer header built from a generically named personal access token or organisation API
+    # key, in a request whose URL is an Atlassian host. The same names sent to any other host
+    # are another provider's credential and do not match.
+    - patterns:
+        - pattern-either:
+            - pattern: "$F($URL, { ..., headers: { ..., Authorization: `Bearer ${$AUTH}`, ... }, ... })"
+            - pattern: "$F($URL, { ..., headers: { ..., 'Authorization': `Bearer ${$AUTH}`, ... }, ... })"
+            - pattern: "$F($URL, { ..., headers: { ..., Authorization: 'Bearer ' + $AUTH, ... }, ... })"
+        - metavariable-regex:
+            metavariable: $AUTH
+            regex: "(?i).*(personal.?access.?token|org.?api.?key).*"
+        - metavariable-regex:
+            metavariable: $URL
+            regex: "(?i).*(atlassian\\.(com|net)|bitbucket\\.org).*"
+    # Bearer header built from an Atlassian-named credential
+    - patterns:
+        - pattern-either:
+            - pattern: "{ ..., Authorization: `Bearer ${$AUTH}`, ... }"
+            - pattern: "{ ..., 'Authorization': `Bearer ${$AUTH}`, ... }"
+            - pattern: "{ ..., \"Authorization\": `Bearer ${$AUTH}`, ... }"
+            - pattern: "{ ..., Authorization: 'Bearer ' + $AUTH, ... }"
+        - metavariable-regex:
+            metavariable: $AUTH
+            regex: "(?i).*(atlassian.?api.?token|atlassian.?token|(atlassian|jira|confluence|bitbucket).{0,12}(personal.?access.?token|org.?api.?key)|(personal.?access.?token|org.?api.?key).{0,12}(atlassian|jira|confluence|bitbucket)).*"
+    # secret read under an Atlassian credential name, or under an organisation API key name made
+    # only of neutral words (org-api-key, admin:org-api-key:v1); a name that carries another
+    # word, such as a vendor, does not match
+    - patterns:
+        - pattern: $STORE.getSecret($KEY)
+        - metavariable-regex:
+            metavariable: $KEY
+            regex: "(?i)(?:.*(atlassian.?api.?token|atlassian.?token|(atlassian|jira|confluence|bitbucket).{0,12}(personal.?access.?token|org.?api.?key)|(personal.?access.?token|org.?api.?key).{0,12}(atlassian|jira|confluence|bitbucket)).*|^(?=.*org.?api.?key)(?:admin|organi[sz]ation|org|api|keys?|secrets?|tokens?|storage|stored|store|value|credentials?|config|settings?|v\\d+|\\d+|cloud|site|forge|app|current|default|raw|encrypted|cached?|this|process|env|[^a-z0-9])+$)"
+    # hardcoded literal in an Atlassian-named constant. Names that hold a key name, a message or
+    # a URL are skipped, as are the plain apiToken names the companion rule already reports.
+    # The value must look like a credential: 20 or more characters, no whitespace, not a slug.
+    - patterns:
+        - pattern-either:
+            - pattern: const $TOKEN = "$VAL"
+            - pattern: let $TOKEN = "$VAL"
+            - pattern: var $TOKEN = "$VAL"
+        - metavariable-regex:
+            metavariable: $TOKEN
+            regex: "(?i)(?:.*(atlassian.?api.?token|atlassian.?token|(atlassian|jira|confluence|bitbucket).{0,12}(personal.?access.?token|org.?api.?key)|(personal.?access.?token|org.?api.?key).{0,12}(atlassian|jira|confluence|bitbucket)).*|^(?=.*org.?api.?key)(?:admin|organi[sz]ation|org|api|keys?|secrets?|tokens?|storage|stored|store|value|credentials?|config|settings?|v\\d+|\\d+|cloud|site|forge|app|current|default|raw|encrypted|cached?|this|process|env|[^a-z0-9])+$)"
+        - metavariable-regex:
+            metavariable: $TOKEN
+            regex: "(?i)^(?!.*(service.?key|token.?key|storage.?key|name|header|field|label|param|prop|id|error|banner|message|msg|text|title|description|url|prefix)$).*$"
+        - metavariable-regex:
+            metavariable: $TOKEN
+            regex: "(?i)^(?!((atlassian|jira|confluence|bitbucket)?_?api_?token|atlassian_?token)$).*$"
+        - metavariable-regex:
+            metavariable: $VAL
+            regex: "^(?=\\S{20,}$)(?!(?:[a-z0-9]+[-_:.])+[a-z0-9]+$).+$"
+    # base64 encoding of an Atlassian-named credential variable
+    - patterns:
+        - pattern-either:
+            - pattern: btoa($VAR)
+            - pattern: Buffer.from($VAR).toString("base64")
+            - pattern: Buffer.from($VAR, ...).toString("base64")
+        - metavariable-regex:
+            metavariable: $VAR
+            regex: "(?i)(?:^[\\w$.]*(atlassian.?api.?token|atlassian.?token|(atlassian|jira|confluence|bitbucket).{0,12}(personal.?access.?token|org.?api.?key)|(personal.?access.?token|org.?api.?key).{0,12}(atlassian|jira|confluence|bitbucket))[\\w$.]*$|^(?=.*org.?api.?key)(?:admin|organi[sz]ation|org|api|keys?|secrets?|tokens?|storage|stored|store|value|credentials?|config|settings?|v\\d+|\\d+|cloud|site|forge|app|current|default|raw|encrypted|cached?|this|process|env|[^a-z0-9])+$)"
+
+# ---------------------------------------------------------------------------------------------
+# App performs its own Atlassian OAuth token exchange
+# Matches a call whose URL is the Atlassian OAuth token endpoint, including a URL held in a
+# constant. The endpoint in a comment, a string or documentation link does not fire, and other
+# providers' token endpoints do not fire. WARNING: the reviewer confirms the manifest egress and
+# how the client secret and the derived token are stored.
+# ---------------------------------------------------------------------------------------------
+- id: forge-atlassian-oauth-token-exchange
+  languages: [javascript, typescript]
+  severity: WARNING
+  message: >
+    The app calls the Atlassian OAuth token endpoint (auth.atlassian.com/oauth/token) itself,
+    so it runs its own OAuth exchange and usually holds an OAuth client secret supplied by the
+    customer. Prefer api.asApp() / api.asUser(), where the platform brokers access and the app
+    stores no secret. Confirm that the manifest allows egress to auth.atlassian.com (exactly, or
+    through a wildcard); if it does not, the call cannot succeed and this is dead code. If the
+    flow is required, keep the client secret in storage.setSecret per installation, never return
+    it to the client, and do not cache the derived token in module scope.
+  metadata:
+    skill_rule: "assets/security-rules/forge-secrets-storage/hardcoded-secrets.mdc"
+    cwe: ["CWE-522"]
+    confidence: MEDIUM
+    security-severity: "6.0"
+    forge_surface: "Atlassian OAuth token endpoint"
+  paths:
+    exclude:
+      - "**/node_modules/**"
+      - "**/dist/**"
+      - "**/build/**"
+      - "**/__tests__/**"
+      - "**/*.test.js"
+      - "**/*.test.ts"
+      - "**/*.spec.js"
+      - "**/*.spec.ts"
+  pattern-either:
+    - pattern: "$FN(\"https://auth.atlassian.com/oauth/token\", ...)"
+    - pattern: "$O.$FN(\"https://auth.atlassian.com/oauth/token\", ...)"
+    - pattern: "new $C(\"https://auth.atlassian.com/oauth/token\", ...)"
+    - pattern: "{ ..., url: \"https://auth.atlassian.com/oauth/token\", ... }"

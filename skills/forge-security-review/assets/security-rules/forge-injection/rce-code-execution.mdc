@@ -16,11 +16,12 @@ Scope & Signals
   - `eval(userScript)`
   - `new Function('param', userScript)`
   - `new AsyncFunction('param', userScript)` (AsyncFunction = `async function(){}.constructor`)
-  - `setTimeout(userScript, delay)` with string argument
-  - `setInterval(userScript, delay)` with string argument
-- Somewhat isolated (controlled context):
+- Not code execution on the Forge backend: `setTimeout` and `setInterval` require a function. A string callback throws `TypeError` and is not evaluated. A string timer is script execution only in a browser, so review it with the Custom UI XSS checks rather than as backend RCE.
+- Node `vm` module (not a security boundary - treat like `eval` for untrusted code):
   - `vm.runInNewContext(script, context)`
   - `vm.createContext()` + `vm.runInContext()`
+  - `vm.runInThisContext(script)`
+  - Node's documentation states that `node:vm` is not a security mechanism and must not be used to run untrusted code. Code inside a `vm` context can reach the host realm (for example through the constructors of objects passed into the context) and then `process`, `require` and module state.
 - Process isolated (still risky):
   - `child_process.exec(command)`
   - `child_process.spawn(cmd, args)`
@@ -45,9 +46,6 @@ resolver.define('evaluate', async ({ payload }) => {
 // CRITICAL - Function constructor
 const calculate = new Function('x', 'y', payload.formula);
 const result = calculate(10, 20);
-
-// HIGH - setTimeout with string (rarely used but dangerous)
-setTimeout(payload.callback, 1000);  // If callback is a string
 ```
 
 Lambda Warm Start Vulnerabilities
@@ -75,20 +73,19 @@ const previousData = globalCache.sensitiveData;
 Secure Patterns
 
 ```javascript
-// BETTER - VM isolation (still same process but isolated context)
-const vm = require('vm');
+// NOT A FIX - Node's vm module is not a security boundary
+// vm.createContext() / vm.runInContext() separate global objects, not privileges.
+// Untrusted code can escape the context and reach process, require and module state,
+// so replacing eval or Function with vm does not remove the finding.
 
-function runUserScript(userScript, context) {
-  const sandbox = vm.createContext({
-    issue: context.issue,
-    api: restrictedApi,
-    console: safeConsole
-  });
-  
-  return vm.runInContext(userScript, sandbox, {
-    timeout: 5000,  // Prevent infinite loops
-    displayErrors: false
-  });
+// PREFERRED - Do not execute user-provided code at all
+// Interpret a restricted configuration or expression format with a parser,
+// or dispatch to a fixed set of named operations.
+const OPERATIONS = { add: (a, b) => a + b, max: (a, b) => Math.max(a, b) };
+function calculate(name, a, b) {
+  const op = Object.hasOwn(OPERATIONS, name) ? OPERATIONS[name] : null;
+  if (!op) throw new Error('Unsupported operation');
+  return op(Number(a), Number(b));
 }
 
 // BEST - Use Deno subprocesses for true isolation
@@ -105,7 +102,8 @@ const result = await vm.evalCode(userScript, context);
 
 Detection Checklist
 
-- [ ] Search for `AsyncFunction`, `new Function()`, `eval()` in codebase.
+- [ ] Search for `AsyncFunction`, `new Function()`, `eval()` and `vm.runIn*` in codebase.
+- [ ] Treat a `vm` context as no isolation: check what the script can reach, not whether a context was created.
 - [ ] Trace the script/code argument to untrusted sources.
 - [ ] Identify module-level variables that could leak between invocations.
 - [ ] Check for global scope modifications in user-executable code.
@@ -142,8 +140,8 @@ Remediation Guidance (advisory)
 - Avoid user-provided code execution if possible; use configuration-based customization.
 - If code execution is required:
   - Use QuickJS or Deno for true process/memory isolation.
-  - Use VM module with isolated context as minimum.
-  - Never use `eval`, `Function`, `AsyncFunction` with untrusted input.
+  - Do not rely on Node's `vm` module (`vm.runInContext`, `vm.runInNewContext`, `vm.runInThisContext`). It is not a security mechanism and does not contain untrusted code.
+  - Never use `eval`, `Function`, `AsyncFunction` or `vm` with untrusted input.
 - Reset global state at start of each invocation.
 - Clear all caches and module-level variables between tenant requests.
 - Implement strict timeouts and resource limits.
@@ -151,7 +149,7 @@ Remediation Guidance (advisory)
 
 Deterministic Signals (OpenGrep rules)
 
-- `forge-sandbox-no-dynamic-code` (ERROR): `eval`, `new Function(...)`, the `AsyncFunction` constructor, or string arguments to `setTimeout` / `setInterval` in backend code; vendored UI libraries are excluded. Trace the code string to user input to decide between RCE and hardening.
+- `forge-sandbox-no-dynamic-code` (ERROR): `new Function(...)`, and `eval` or `vm.runInContext` / `vm.runInNewContext` / `vm.runInThisContext` with non-literal code, in backend code; vendored UI libraries are excluded. The `AsyncFunction` constructor is not matched by the rule, so search for it by hand. A string passed to `setTimeout` or `setInterval` is not code execution on the Forge backend. Trace the code string to user input to decide between RCE and hardening.
 - `forge-sandbox-no-child-process` (ERROR) and `forge-sandbox-no-filesystem` (WARNING): `child_process` and `fs` imports (including `node:` specifiers) in backend code. The Forge runtime restricts both; their presence usually signals a misunderstanding of the sandbox or a leftover from a Node service.
 
 Reporting Guidance
