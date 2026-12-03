@@ -27,7 +27,7 @@ The review rules are packaged with this skill under `assets/`:
 - Global baseline: `assets/security-rules/_global-forge.mdc`
 - Category indexes: `assets/security-rules/forge-*/_index-*.mdc`
 - Category deep checks: `assets/security-rules/forge-*/*.mdc`
-- Deterministic OpenGrep rules: `assets/opengrep-rules/forge-security-rules.yaml` (44 rules). Each rule's `metadata.skill_rule` names the `.mdc` file to apply to its hits.
+- Deterministic OpenGrep rules: `assets/opengrep-rules/forge-security-rules.yaml` (46 rules). Each rule's `metadata.skill_rule` names the `.mdc` file to apply to its hits.
 
 ## Execution Mandate
 
@@ -117,6 +117,7 @@ For each loaded category:
 - `ERROR` rules match code that is the defect (a user-controlled value reached the sink with no recognised sanitiser). `WARNING` rules mark the right place to look; their message says what you must confirm. `metadata.security-severity` is an ordering hint, not the reported score.
 - Manifest correlation is mandatory for `forge-webtrigger-missing-auth` and `forge-webtrigger-literal-shared-secret`: resolve `modules.webtrigger[].function` -> `modules.function[].handler` and drop any hit whose enclosing function is not a declared web trigger handler. Say that you dropped it. Also check every declared web trigger handler the rules did not flag; authentication implemented in a helper the regex cannot see still needs to be read.
 - Group WARNING findings from one rule by their key or template (for example one storage-key template per app) and triage the template once.
+- Manifest correlation is also mandatory for `forge-atlassian-oauth-token-exchange`: check `permissions.external.fetch` for `auth.atlassian.com` or a wildcard that covers it. Without that egress the call cannot succeed; report it as dead code under "Needs Validation", not as a confirmed finding.
 - FSRT and an OpenGrep rule can flag the same location (for example literal JWT secrets, Basic auth with Atlassian API tokens, `asApp()` calls without a permission check). Report each location once and cite every tool that flagged it.
 - The rules are intra-procedural. List every `api.asApp()` call site yourself and trace helper-function parameters back to resolver payloads; a caller-controlled id that reaches `asApp()` through a helper is not flagged.
 - Custom UI data that reaches `dangerouslySetInnerHTML` or `innerHTML` through React state (for example `setHtml(await invoke(...))` and a later render of `html`) is not flagged, because the rules follow a value from the call to the sink only within one function. Follow the results of `invoke()`, `requestJira()`, `requestConfluence()`, `requestBitbucket()` and `view.getContext()` through state into HTML sinks manually.

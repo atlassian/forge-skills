@@ -25,6 +25,11 @@
 # SHA-256 pinned below before executing it. Scans themselves make no network calls, except that
 # FSRT fetches Atlassian API specifications into ~/.cache/fsrt on its first run. Nothing is
 # uploaded anywhere.
+#
+# Home directory: OpenGrep keeps its runtime under ${XDG_CACHE_HOME:-~/.cache}/opengrep and a log
+# at ~/.opengrep/semgrep.log. If either cannot be written (for example in a sandbox), this script
+# uses a private per-user directory under ${TMPDIR:-/tmp} for that one location instead.
+# XDG_CACHE_HOME and SEMGREP_LOG_FILE are respected when they are already set.
 
 set -uo pipefail
 
@@ -351,6 +356,66 @@ count_occurrences() {
 	echo "${n:-0}"
 }
 
+# dir_writable <dir>: true when the directory exists (or can be created) and a file can be
+# created in it. Creating the directory alone is not enough: a sandbox can allow mkdir on an
+# existing directory and still refuse writes inside it.
+dir_writable() {
+	local probe="$1/.forge-sa-probe.$$"
+	mkdir -p "$1" 2>/dev/null || return 1
+	(: >"${probe}") 2>/dev/null || return 1
+	rm -f "${probe}"
+}
+
+# OpenGrep writes to the home directory on every run: its unpacked runtime under
+# ${XDG_CACHE_HOME:-~/.cache}/opengrep and a log at ~/.opengrep/semgrep.log. When either
+# location is not writable (a sandboxed agent, a read-only home), the scan fails before it
+# starts. In that case only, point the location that failed at a private per-user directory
+# under the temp directory. Locations that are writable, and values the caller has already
+# set, are left alone. HOME is never changed, so FSRT still finds ~/.cache/fsrt.
+OPENGREP_CACHE_OVERRIDE=''
+OPENGREP_LOG_OVERRIDE=''
+prepare_opengrep_state() {
+	local home="${HOME:-}" cache_root fallback need_cache=0 need_log=0
+	cache_root="${XDG_CACHE_HOME:-${home}/.cache}"
+	if ! dir_writable "${cache_root}/opengrep"; then
+		need_cache=1
+	fi
+	if [[ -z "${SEMGREP_LOG_FILE:-}" ]] && ! dir_writable "${home}/.opengrep"; then
+		need_log=1
+	fi
+	if [[ "${need_cache}" -eq 0 && "${need_log}" -eq 0 ]]; then
+		return 0
+	fi
+
+	fallback="${TMPDIR:-/tmp}"
+	fallback="${fallback%/}/forge-security-review-opengrep-$(id -u 2>/dev/null || echo user)"
+	# The runtime is executed from this directory, so it must belong to the current user and
+	# be closed to others. A directory someone else created is not used.
+	if [[ -e "${fallback}" ]]; then
+		if [[ ! -d "${fallback}" || ! -O "${fallback}" || -L "${fallback}" ]]; then
+			warn "OpenGrep: cannot use ${fallback} (not a directory owned by the current user); leaving OpenGrep's default locations in place"
+			return 0
+		fi
+	elif ! mkdir -p "${fallback}" 2>/dev/null; then
+		warn "OpenGrep: home directory is not writable and ${fallback} could not be created; leaving OpenGrep's default locations in place"
+		return 0
+	fi
+	chmod 700 "${fallback}" 2>/dev/null || true
+	if ! dir_writable "${fallback}"; then
+		warn "OpenGrep: home directory and ${fallback} are not writable; leaving OpenGrep's default locations in place"
+		return 0
+	fi
+
+	if [[ "${need_cache}" -eq 1 ]]; then
+		OPENGREP_CACHE_OVERRIDE="${fallback}/cache"
+		log "OpenGrep: ${cache_root}/opengrep is not writable; using ${OPENGREP_CACHE_OVERRIDE} for its cache"
+	fi
+	if [[ "${need_log}" -eq 1 ]]; then
+		OPENGREP_LOG_OVERRIDE="${fallback}/opengrep-runtime.log"
+		log "OpenGrep: ${home}/.opengrep is not writable; using ${OPENGREP_LOG_OVERRIDE} for its log"
+	fi
+}
+
 run_opengrep() {
 	local out_dir="${OUTPUT_DIR}/opengrep" results sarif log_file rc
 	results="${out_dir}/results.json"
@@ -385,6 +450,7 @@ run_opengrep() {
 	fi
 
 	rm -f "${results}" "${sarif}"
+	prepare_opengrep_state
 	log "Running OpenGrep ${OPENGREP_VERSION} with ${RULES_DIR} against ${TARGET_DIR}"
 	# OpenGrep's launcher reads rule files as UTF-8; force a UTF-8 locale for the child only.
 	# --disable-version-check keeps the scan fully offline.
@@ -392,6 +458,8 @@ run_opengrep() {
 	# match directories inside the project, never a parent directory that happens to be called
 	# build, dist or coverage. Result paths are therefore relative to the project root.
 	(
+		if [[ -n "${OPENGREP_CACHE_OVERRIDE}" ]]; then export XDG_CACHE_HOME="${OPENGREP_CACHE_OVERRIDE}"; fi
+		if [[ -n "${OPENGREP_LOG_OVERRIDE}" ]]; then export SEMGREP_LOG_FILE="${OPENGREP_LOG_OVERRIDE}"; fi
 		cd "${TARGET_DIR}" && LC_ALL="${LC_ALL:-C.UTF-8}" LANG="${LANG:-C.UTF-8}" PYTHONUTF8=1 \
 			"${OPENGREP_BIN}" scan \
 			--disable-version-check \
