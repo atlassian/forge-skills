@@ -32,7 +32,8 @@
         "./skills/forge-app-builder",
         "./skills/forge-app-review",
         "./skills/forge-debugger",
-        "./skills/forge-connector"
+        "./skills/forge-connector",
+        "./skills/forge-feedback"
       ]
     }
   ]
