@@ -39,12 +39,19 @@ class TestFetchTemplates(unittest.TestCase):
         self.assertEqual(len(result), len(SAMPLE_TEMPLATES))
         self.assertEqual(result[0]["name"], "jira-issue-panel-ui-kit")
 
-    @patch("scripts.list_templates.urllib.request.urlopen")
-    def test_fetch_templates_network_error(self, mock_urlopen):
-        mock_urlopen.side_effect = Exception("Network error")
-        with self.assertRaises(SystemExit) as cm:
-            lt.fetch_templates()
-        self.assertEqual(cm.exception.code, 1)
+    @patch("scripts.list_templates.urllib.request.urlopen", side_effect=TimeoutError("timed out"))
+    def test_cli_reports_registry_failure(self, mock_urlopen):
+        for args in (["--list"], ["--count"], ["--validate", "rovo-agent"]):
+            with (
+                self.subTest(args=args),
+                patch.object(sys, "argv", ["list_templates", *args]),
+                patch("sys.stderr", new_callable=StringIO) as stderr,
+            ):
+                with self.assertRaises(SystemExit) as cm:
+                    lt.main()
+                self.assertEqual(cm.exception.code, 1)
+                self.assertIn("timed out", stderr.getvalue())
+                self.assertIn(lt.TEMPLATE_REGISTRY_URL, stderr.getvalue())
 
 
 class TestCategorizeTemplates(unittest.TestCase):
