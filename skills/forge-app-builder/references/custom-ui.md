@@ -8,6 +8,8 @@ When the implementation uses Atlaskit or Atlassian Design System components, tok
 
 Preserve a supported existing frontend toolchain. Keep secrets and privileged operations out of browser code. Build production resources before Forge validation and ensure manifest resources point to the intended output. Retrieve current internationalization and accessibility guidance when the requested experience requires them.
 
+For new screens or flows, or a substantial change to layout, states, or visual treatment, use `forge-app-design` for the experience design, design rules, and rendered inspection. Keep manifest, backend, validation, and release work in this skill.
+
 Official entries:
 
 - Custom UI: <https://developer.atlassian.com/platform/forge/custom-ui/>

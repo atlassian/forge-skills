@@ -1,17 +1,26 @@
 ---
 name: forge-app-design
-description: Design and review a coherent Forge app from an agreed brief. Apply UX principles and audit-derived design rules to connected screens, UI Kit or Custom UI implementation, and the rendered app. Use after users, tasks, module and rendering approach are understood.
+description: Design and review a coherent Forge app from an agreed brief. Apply UX principles and audit-derived design rules to connected screens, UI Kit or Custom UI implementation, and the rendered app. Use alongside forge-app-builder once users, tasks, module and rendering approach are understood, or to review the design of an existing Forge app's UI.
+license: Apache-2.0
+metadata:
+  labels: "confluence,jira,atlassian,forge,design,ux,ui-kit,custom-ui"
+  maintainer: amoore
+  namespace: cloud
 ---
 
 # Forge app design
 
 Design the whole agreed experience, then implement and inspect it. Read this skill in full. Its companion [design rules](design-rules.md) supplies the concrete standards to apply during planning, implementation and review.
 
+This skill owns the experience: screens, states, wording, visual treatment and the rendered result. `forge-app-builder` owns app creation, modules and manifest, backend, APIs, permissions, storage, validation and release. Hand those operations to `forge-app-builder` and keep its invariants, including explicit authorization and a confirmed target before any deploy or install. Prefix Forge CLI commands you run directly for this skill with `ATL_FORGE_ATTRIBUTION_SKILL_NAME=forge-app-design`; never set it on user-run `forge login` or `forge tunnel`.
+
 ## 1. Continue from the agreed brief
 
-Reuse the users, roles, tasks, information, scope, success checks, module, UI approach and verified preview established through `agent.md`. Ask a focused follow-up only when missing information changes the experience. Do not restart discovery, invent consequential business rules or silently reduce scope.
+Reuse the users, roles, tasks, information, scope, success checks, module and UI approach already agreed, typically while `forge-app-builder` planned, scaffolded or extended the app. When this skill is used on its own, recover them from the conversation and the app (manifest modules, UI Kit or Custom UI, existing screens) before asking. If no module or UI approach has been chosen, settle that through `forge-app-builder` first. Ask a focused follow-up only when missing information changes the experience. Do not restart discovery, invent consequential business rules or silently reduce scope.
 
 For a new app, compose the experience from the tasks; screenshots are helpful references, not prerequisites. For an existing app, inspect its screens and preserve useful conventions. Check the actual host dimensions and navigation. A host-owned conversational module needs a conversation flow and supported interactions rather than invented app-owned screens.
+
+Rendered inspection needs a working development preview: the app deployed and installed on a development site, viewed directly or through `forge tunnel`. Check for one before implementing the first screen. If none exists, set it up through `forge-app-builder`, whose create and release workflows require the user's authorization and a confirmed site; until then, keep rendered checks pending rather than treating a build as evidence.
 
 ## 2. Apply UX principles throughout
 
@@ -99,7 +108,7 @@ Example: “Adding all six actions here would give users more competing choices 
 
 Implement the first coherent screen and its first-use state within the agreed whole-app plan. Use the existing Forge preview setup, then inspect the result at the actual module location before extending the design. A written plan, generated mockup or successful compilation is not evidence of the rendered app.
 
-Follow `agent.md` for build, deployment, installation and tunnel operations. Not every source change requires a new deployment; use the configured development workflow and redeploy configuration changes when required. Official reference: [Forge tunneling](https://developer.atlassian.com/platform/forge/tunneling/).
+Use `forge-app-builder` for builds, validation, deployment and installation, following its validation and release guidance. For fast frontend iteration, ask the user to run `forge tunnel` in their own terminal and confirm it is serving before you inspect. Not every source change requires a new deployment; use the configured development workflow, and redeploy through `forge-app-builder`, with authorization, when manifest or configuration changes require it. Official reference: [Forge tunneling](https://developer.atlassian.com/platform/forge/tunneling/).
 
 Review at meaningful milestones: the first coherent screen and states, completed task flows, and the whole agreed experience. Use the applicable rules and success checks to inspect appearance and exercise interactions, including recovery, keyboard/focus behaviour, relevant themes and narrow layouts. For an empty state, see the actual illustration and use its action. For motion, observe the transition; a static screenshot is insufficient.
 
@@ -107,4 +116,4 @@ For tables and structured lists, inspect the rendered container, header, divider
 
 Fix observed failures and apply shared-component corrections consistently. Explain significant refinements with their user benefit and relevant UX principle. Distinguish visual inspection, behaviour checks and code checks; none proves the others. When inspection is unavailable, request specific user verification and keep those checks pending.
 
-Report observed outcomes and unresolved requirements accurately. Complete the deployment verification in `agent.md` without the tunnel before declaring the journey complete.
+Report observed outcomes and unresolved requirements accurately. Before declaring the journey complete, stop the tunnel and verify the deployed app: with authorization, deploy to the confirmed development environment through `forge-app-builder`, then inspect the installed app at its module location.

@@ -8,6 +8,8 @@ Use current component, hook, bridge, manifest, internationalization, and accessi
 
 Validate that the manifest and implementation agree and that the changed behavior works in the relevant states.
 
+For new screens or flows, or a substantial change to layout, states, or visual treatment, use `forge-app-design` for the experience design, design rules, and rendered inspection. Keep manifest, backend, validation, and release work in this skill.
+
 Official entries:
 
 - UI overview: <https://developer.atlassian.com/platform/forge/ui-kit/overview/>

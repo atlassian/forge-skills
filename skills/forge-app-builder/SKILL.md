@@ -37,6 +37,7 @@ Choose one primary route before loading implementation guidance:
 | Deep security review or static analysis                             | Route to `forge-security-review`                                               |
 | Cost or platform-consumption optimization                           | Route to `forge-cost-optimizer`                                                |
 | Teamwork Graph connector                                            | Route to `forge-connector`                                                     |
+| Design or UX review of an existing app's screens and states         | Route to `forge-app-design`                                                    |
 
 Continue here when diagnosis or review is incidental to active build work. If the route is unclear, inspect the workspace before asking the user.
 
@@ -53,6 +54,7 @@ Load only the references implicated by the requested outcome and observed code:
 | Trigger                                                                                                                  | Read                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
 | Select or add an extension point or module                                                                               | [references/module-selection.md](references/module-selection.md)                             |
+| Design new screens or flows, or substantially change layout, states, or visual treatment                                 | Also use `forge-app-design` once users, tasks, module, and UI approach are agreed            |
 | Implement or change UI Kit                                                                                               | [references/ui-kit.md](references/ui-kit.md)                                                 |
 | Implement or change Custom UI or `Frame`                                                                                 | [references/custom-ui.md](references/custom-ui.md)                                           |
 | Add resolvers, functions, events, schedules, queues, web triggers, app REST APIs, realtime, or runtime services          | [references/backend-and-events.md](references/backend-and-events.md)                         |
