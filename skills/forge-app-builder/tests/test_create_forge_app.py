@@ -57,12 +57,10 @@ class TestValidateTemplate(unittest.TestCase):
         # "jira" keyword matches "jira-issue-panel-ui-kit"
         self.assertTrue(any("jira" in s for s in suggestions))
 
-    @patch("scripts.create_forge_app.list_templates_module.fetch_templates",
-           side_effect=Exception("network error"))
-    def test_assumes_valid_if_validation_fails(self, mock_fetch):
-        # When we can't fetch templates, assume valid to avoid blocking the user
-        is_valid, suggestions = cfa.validate_template("any-template")
-        self.assertTrue(is_valid)
+    @patch("scripts.list_templates.urllib.request.urlopen", side_effect=TimeoutError("timed out"))
+    def test_assumes_valid_if_validation_fails(self, mock_urlopen):
+        # A registry outage should leave validation to the Forge CLI.
+        self.assertEqual(cfa.validate_template("any-template"), (True, None))
 
 
 class TestDiscoverDevSpaces(unittest.TestCase):

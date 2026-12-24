@@ -14,6 +14,11 @@ from typing import List, Dict, Optional
 
 TEMPLATE_REGISTRY_URL = "https://forge-templates.us-west-2.prod.public.atl-paas.net/templates.json"
 
+
+class TemplateFetchError(RuntimeError):
+    """The template registry could not be read."""
+
+
 def fetch_templates() -> List[Dict]:
     """Fetch the latest template list from Atlassian's registry"""
     try:
@@ -22,9 +27,8 @@ def fetch_templates() -> List[Dict]:
             templates = json.loads(data)
             return templates
     except Exception as e:
-        print(f"❌ Failed to fetch templates: {e}", file=sys.stderr)
-        print(f"   URL: {TEMPLATE_REGISTRY_URL}", file=sys.stderr)
-        sys.exit(1)
+        raise TemplateFetchError(f"Failed to fetch templates: {e}") from e
+
 
 def categorize_templates(templates: List[Dict]) -> Dict[str, List[str]]:
     """Categorize templates by product"""
@@ -154,18 +158,22 @@ def main():
     
     args = parser.parse_args()
     
-    if args.count:
-        templates = fetch_templates()
-        print(f"{len(templates)} templates available")
-        return
-    
-    if args.validate:
-        templates = fetch_templates()
-        is_valid = validate_template(args.validate, templates)
-        sys.exit(0 if is_valid else 1)
-    else:
+    try:
+        if args.count:
+            templates = fetch_templates()
+            print(f"{len(templates)} templates available")
+            return
+
+        if args.validate:
+            templates = fetch_templates()
+            is_valid = validate_template(args.validate, templates)
+            sys.exit(0 if is_valid else 1)
+
         format_type = 'json' if args.json else 'text'
         print(list_templates(format=format_type))
+    except TemplateFetchError as e:
+        parser.exit(1, f"❌ {e}\n   URL: {TEMPLATE_REGISTRY_URL}\n")
+
 
 if __name__ == '__main__':
     main()
