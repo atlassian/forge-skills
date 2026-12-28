@@ -105,6 +105,39 @@ codex plugin marketplace upgrade atlassian-forge-skills
 codex plugin add forge-skills@atlassian-forge-skills
 ```
 
+### OpenCode
+
+Clone the Forge Skills repository into your project's `.opencode/skills/` directory so OpenCode auto-discovers the skills:
+
+```bash
+mkdir -p .opencode/skills
+git clone https://github.com/atlassian/forge-skills .opencode/skills/forge-skills
+```
+
+Then add the Forge and ADS MCP servers to your project's `opencode.jsonc`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "forge": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v1/forge/mcp"
+      },
+      "ads-mcp": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v1/ads/public/mcp"
+      }
+    }
+  }
+}
+```
+
+Restart OpenCode for the skills and MCP servers to be loaded.
+
+Alternatively, run OpenCode directly from a local clone of this repository — the committed `opencode.jsonc` wires everything up automatically.
+
 ### Kiro and Agent Plugins clients
 
 This repository follows the [Agent Plugins v1.0.0 specification](https://agent-plugins.org/). In Kiro, open the Powers panel, choose **Add Custom Power**, and import this repository from GitHub or from a local checkout.
@@ -205,6 +238,7 @@ Once the plugin is installed, try prompts like these:
 | **Forge Security Review** | `skills/forge-security-review/`                                                                | White-box security audits with rule assets (`SKILL.md`, README, assets/)       |
 | **MCP config**            | `mcp.json`, `.mcp.json`                                                                        | Forge MCP Server and ADS MCP Server configuration                    |
 | **Plugin manifests**      | `plugin.json`, `.plugin/`, `.cursor-plugin/`, `.claude-plugin/`, `.codex-plugin/`, `gemini-extension.json` | Per-host plugin metadata and MCP wiring                 |
+| **OpenCode config**       | `opencode.jsonc`                                                                               | OpenCode project config: Forge + ADS MCP servers and `./skills/` auto-load    |
 
 ## Authentication
 

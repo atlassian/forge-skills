@@ -1,0 +1,26 @@
+{
+  // OpenCode project configuration for Forge Skills.
+  // Run OpenCode from the root of this repository to use the Forge skills
+  // and Forge / ADS MCP servers automatically, without any manual setup.
+  //
+  // To use Forge Skills in your own project instead, see the README for the
+  // manual opencode.jsonc snippet and the .opencode/skills/ install method.
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      // Forge MCP Server — live Forge docs, templates, manifest syntax, UI Kit
+      "forge": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v1/forge/mcp"
+      },
+      // Atlassian Design System MCP — component lookup, tokens, icons (Custom UI)
+      "ads-mcp": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v1/ads/public/mcp"
+      }
+    }
+  },
+  "skills": [
+    "./skills/"
+  ]
+}
