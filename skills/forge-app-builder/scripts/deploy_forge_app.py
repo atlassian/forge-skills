@@ -10,11 +10,12 @@ This script automates the complete Forge app deployment process:
 5. Deploys to Forge
 6. Installs on Jira site
 
-Usage:
-    python deploy_forge_app.py --app-dir /path/to/app --site https://company.atlassian.net
+Usage from the skill directory:
+    python -m scripts.deploy_forge_app --app-dir /path/to/app --site https://company.atlassian.net
 """
 
 import os
+import shlex
 import sys
 import subprocess
 import json
@@ -265,13 +266,13 @@ def main():
         epilog="""
 Examples:
   # Deploy to development environment
-  python deploy_forge_app.py --app-dir ./my-forge-app --site https://company.atlassian.net
+  python -m scripts.deploy_forge_app --app-dir ./my-forge-app --site https://company.atlassian.net
   
   # Deploy to production
-  python deploy_forge_app.py --app-dir ./my-forge-app --site https://company.atlassian.net --env production
+  python -m scripts.deploy_forge_app --app-dir ./my-forge-app --site https://company.atlassian.net --env production
   
   # Skip installation step (deploy only)
-  python deploy_forge_app.py --app-dir ./my-forge-app --deploy-only
+  python -m scripts.deploy_forge_app --app-dir ./my-forge-app --deploy-only
         """
     )
     
@@ -399,8 +400,16 @@ Examples:
     print(f"\n{Colors.BOLD}Useful commands:{Colors.ENDC}")
     print(f"  View logs:  forge logs -e {args.env} --limit 50")
     print(f"  Tunnel:     forge tunnel")
-    site_flag = f" --site {args.site}" if args.site else ""
-    print(f"  Redeploy:   python {sys.argv[0]} --app-dir {app_dir}{site_flag} --skip-deps")
+    # Running the file directly would break the package-relative forge_env import.
+    redeploy = [
+        sys.executable, "-m", "scripts.deploy_forge_app",
+        "--app-dir", str(app_dir), "--env", args.env, "--skip-deps",
+    ]
+    if args.deploy_only:
+        redeploy.append("--deploy-only")
+    else:
+        redeploy.extend(["--site", args.site, "--product", args.product])
+    print(f"  Redeploy:   {shlex.join(redeploy)}")
     print()
 
 
