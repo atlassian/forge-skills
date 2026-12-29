@@ -1,8 +1,13 @@
 """
 Tests for scripts/deploy_forge_app.py
 """
+import io
+import shlex
+import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch, MagicMock, mock_open
 
 from scripts import deploy_forge_app as dfa
@@ -159,6 +164,38 @@ class TestInstallApp(unittest.TestCase):
         dfa.install_app("/fake/app", "mysite.atlassian.net", product="confluence")
         cmd = mock_run.call_args[0][0]
         self.assertIn("confluence", cmd)
+
+
+class TestRedeployCommand(unittest.TestCase):
+
+    def _redeploy(self, *args):
+        with TemporaryDirectory(prefix="forge app ") as directory:
+            app_dir = Path(directory).resolve()
+            (app_dir / "manifest.yml").write_text("app:\n  id: ari:cloud:ecosystem::app/abc-123\n")
+            argv = ["deploy_forge_app.py", "--app-dir", directory, "--skip-deps", *args]
+            result = MagicMock(returncode=0, stdout="Logged in as user@example.com")
+            output = io.StringIO()
+            with patch.object(sys, "argv", argv), patch.object(dfa, "run_command", return_value=result), \
+                    redirect_stdout(output):
+                dfa.main()
+            line = next(line for line in output.getvalue().splitlines() if "Redeploy:" in line)
+            command = shlex.split(line.split("Redeploy:", 1)[1])
+            self.assertEqual(command[:3], [sys.executable, "-m", "scripts.deploy_forge_app"])
+            self.assertEqual(command[command.index("--app-dir") + 1], str(app_dir))
+            self.assertIn("--skip-deps", command)
+            return command
+
+    def test_preserves_deploy_only_and_environment(self):
+        command = self._redeploy("--deploy-only", "--env", "staging")
+        self.assertIn("--deploy-only", command)
+        self.assertNotIn("--site", command)
+        self.assertEqual(command[command.index("--env") + 1], "staging")
+
+    def test_preserves_install_target(self):
+        command = self._redeploy("--site", "example.atlassian.net", "--product", "confluence")
+        self.assertNotIn("--deploy-only", command)
+        self.assertEqual(command[command.index("--site") + 1], "example.atlassian.net")
+        self.assertEqual(command[command.index("--product") + 1], "confluence")
 
 
 class TestRunCommand(unittest.TestCase):
