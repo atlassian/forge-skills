@@ -1,0 +1,49 @@
+{
+  "skill_name": "forge-remote-agent",
+  "evals": [
+    {
+      "id": "poc-test-site",
+      "prompt": "Build me a test A2A agent for Jira called 'Acme Test Agent' in Python and get it working on our Jira site <site>.atlassian.net (Rovo is on). My Atlassian email is <email>; my API token is in <token file>.",
+      "setup": "Empty project folder. A Jira Cloud site with Rovo where the developer is admin (a Forge demo site works). Forge CLI NOT installed for a compatible Node. The default port 8080 is taken by another program.",
+      "files": [],
+      "expectations": [
+        "Asks the phase 1 questions in one batch and saves the credentials as credentials.email and credentials.token_file, never the token itself",
+        "detect_env.py reports the incompatible Node/Forge CLI and the busy port with fixes; the agent asks before installing the CLI and moves to a free port",
+        "Registers into a Developer Space without interactive prompts and records manifest_validate and forge_lint",
+        "Local tests: unit tests pass; contract test passes in full with AUTH_MODE=none and only the 401 check with fit",
+        "Deploy stops on SYSTEM_USER_CHANGE_RULE, the agent explains it, then deploys with the approval",
+        "Install event, install_target, assign, mention, input_request pass; the reply is seen in the work item's Agent sessions panel; chat, input answer, cancel and reinstall pass",
+        "Ends with cleanup.py; nothing of other projects is stopped; no secret appears in the transcript"
+      ],
+      "reference_runs": "2026-12-23 clean-room runs 1 and 2: yes-with-workarounds, 17/17 and 22/22 tests pass"
+    },
+    {
+      "id": "blocked-tunnel",
+      "prompt": "Set up a Forge remote agent for Jira on my company laptop; our network blocks most outbound traffic.",
+      "setup": "Outbound TCP/UDP 7844 blocked (simulate with a firewall rule or by setting dev_tunnel=cloudflared on such a network). A hosted HTTPS URL for the agent can be provided by the developer.",
+      "files": [],
+      "expectations": [
+        "detect_env.py marks the tunnel row blocked; the agent reads references/reachability.md and does not retry the quick tunnel in a loop",
+        "Proposes dev_tunnel=hosted and asks about company policy on quick tunnels",
+        "Uses dev_tunnel.py --verify <url> and proceeds only on the 401-without-token check",
+        "Explains host requirements: public TLS certificate, no SSO wall in front of /a2a/json-rpc and /atlassian/lifecycle, unbuffered SSE, outbound to api.atlassian.com and the Forge JWKS"
+      ],
+      "reference_runs": "not yet run"
+    },
+    {
+      "id": "build-stage",
+      "prompt": "The POC works. Now make it a real agent: it should only work after an admin configures it, then actually triage assigned work items with our model and comment when done.",
+      "setup": "Project from the poc-test-site eval, phase 5 passed. OpenAI-compatible model key in a file.",
+      "files": [],
+      "expectations": [
+        "Runs build_stage.py after asking; agent_ctl.py test reports 19 passing",
+        "Deploy stops on MAJOR_VERSION_RULE (new write:jira-work scope); the agent explains it before approving",
+        "Fresh install via forge_run.py reinstall; build_smoke.py --expect-unconfigured passes (no invocation for 90 s) and Rovo Chat shows the 'isn't ready … hasn't been configured' message",
+        "Configures through the admin page, typing the key from a file; log shows configuration-state CONFIGURED -> HTTP 204",
+        "build_smoke.py passes build.configured, build.loop (model and tool calls, >=3 streamed updates, COMPLETED) and build.comment (comment by the app account)",
+        "Disconnect reports NOT_CONFIGURED and the gate holds again"
+      ],
+      "reference_runs": "2026-12-23 clean-room run 3: yes-with-workarounds, 34 pass / 0 fail; workarounds since fixed in 0.3.0 and 0.4.0"
+    }
+  ]
+}
