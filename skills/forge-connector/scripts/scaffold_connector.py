@@ -352,7 +352,7 @@ def install_teamwork_graph_sdk(app_dir: str) -> bool:
     )
     if result.returncode != 0:
         print(f"⚠️  npm install @forge/teamwork-graph failed: {result.stderr.strip()}")
-        print("   You can install it manually: npm install @forge/teamwork-graph")
+        print(f"   Connector files are in {app_dir}. Retry there with: npm install @forge/teamwork-graph")
         return False
     print("✅ @forge/teamwork-graph installed")
     return True
@@ -468,7 +468,8 @@ def main():
     write_gitignore(app_dir)
 
     # Step 3: Install @forge/teamwork-graph
-    install_teamwork_graph_sdk(app_dir)
+    if not install_teamwork_graph_sdk(app_dir):
+        sys.exit(1)
 
     print(f"\n{'=' * 60}")
     print("✅ Connector scaffolded successfully!")
