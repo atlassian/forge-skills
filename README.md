@@ -24,6 +24,8 @@ The plugin ships multiple skills under `skills/`, each with a `SKILL.md` the hos
 
 **Forge Security Review** (`skills/forge-security-review/`) performs white-box Forge app security audits with rule-driven checks for authz, injection, tenant isolation, secrets handling, egress/remotes, web triggers, and a pinned deterministic layer (FSRT plus OpenGrep running Forge-specific rule packs) that feeds the review.
 
+**Forge Remote Agent** (`skills/forge-remote-agent/`) builds and tests a remote A2A agent that Jira can assign work to, @mention and chat with, through a `rovo:agentConnector` app: environment check, scaffold (Python or TypeScript agent with invocation-token auth), local contract test, then a scripted install and smoke test on a Jira site with Rovo. Resumes after a failed run; an optional build stage adds an admin configuration step and a real model loop.
+
 ### Forge MCP Server
 
 Gives your agent access to up-to-date Forge documentation, template registries, module configuration, manifest syntax, and UI Kit/backend API guides -- so its knowledge stays current rather than relying on training data.
@@ -41,6 +43,7 @@ Provides Atlassian Design System lookup for Custom UI apps: component discovery,
 | **Forge Debugger skill**        | Diagnose deploy, runtime, UI, and permission issues       | Logs, blank panels, resolver errors, missing app in UI                 |
 | **Forge Connector skill**       | Ingest external data into Teamwork Graph / Rovo           | graph:connector, setObjects, Rovo Search, Rovo Chat                    |
 | **Forge Security Review skill** | White-box security audits and exploitability reporting    | AuthZ bypasses, injection, tenant isolation, static analysis workflows |
+| **Forge Remote Agent skill**    | Build and test a remote A2A agent for Jira                | rovo:agentConnector, A2A server, invocation-token auth, site smoke test |
 | **Forge MCP Server**            | Live Forge documentation and tooling                      | Template lookup, manifest syntax, UI Kit guides, backend API reference |
 | **ADS MCP Server**              | Atlassian Design System lookup                            | Component discovery, token reference, icon lookup (Custom UI only)     |
 

@@ -1,0 +1,15 @@
+{
+  "name": "{{APP_SLUG}}-forge-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Forge app that registers the {{AGENT_NAME_JSON}} remote agent with Jira. It has no function code: Jira calls the agent server directly.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "validate": "./with-env.sh production node validate-manifest.cjs",
+    "lint": "./with-env.sh production forge lint"
+  },
+  "devDependencies": {
+    "@forge/manifest": "^13.9.1",
+    "tslib": "^2.8.1"
+  }
+}

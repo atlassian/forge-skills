@@ -1,0 +1,60 @@
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+environment:
+  variables:
+    - AGENT_BASE_URL
+modules:
+  rovo:agentConnector:
+    - key: {{AGENT_KEY}}
+      name: {{AGENT_NAME_YAML}}
+      description: {{AGENT_DESCRIPTION_YAML}}
+      icon: resource:agent-resources;agent.svg
+      conversationStarters:
+        - Summarize this work item
+        - What should I do next on this work item?
+      productContexts:
+        - jira
+      protocols:
+        agent2Agent:
+          version: "1.0"
+          jsonRpcTransport:
+            endpoint: a2a-json-rpc
+            streaming: {{STREAMING}}
+  trigger:
+    - key: lifecycle-trigger
+      endpoint: lifecycle-endpoint
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+  endpoint:
+    - key: a2a-json-rpc
+      remote: agent-remote
+      route:
+        path: /a2a/json-rpc
+      auth:
+        appSystemToken:
+          enabled: true
+        appUserToken:
+          enabled: true
+    - key: lifecycle-endpoint
+      remote: agent-remote
+      route:
+        path: /atlassian/lifecycle
+remotes:
+  - key: agent-remote
+    baseUrl: ${AGENT_BASE_URL}
+    operations:
+      - compute
+      - storage
+    storage:
+      inScopeEUD: false
+permissions:
+  scopes:
+    - read:jira-work
+    - read:app-user-token
+    - read:app-system-token
+resources:
+  - key: agent-resources
+    path: resources

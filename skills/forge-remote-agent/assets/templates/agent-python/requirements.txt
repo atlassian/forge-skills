@@ -1,0 +1,4 @@
+starlette>=0.46
+uvicorn>=0.34
+pyjwt[crypto]>=2.10
+httpx>=0.28
