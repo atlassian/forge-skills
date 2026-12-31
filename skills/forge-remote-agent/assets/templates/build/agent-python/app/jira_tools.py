@@ -107,7 +107,7 @@ def text_to_adf(text: str) -> dict:
     for raw in text.strip().splitlines():
         line = raw.rstrip()
         bullet = re.match(r"^\s*[-*]\s+(.*)", line)
-        numbered = re.match(r"^\s*\d+[.)]\s+(.*)", line)
+        numbered = re.match(r"^\s*(\d+)[.)]\s+(.*)", line)
         heading = re.match(r"^(#{1,6})\s+(.*)", line)
         if not line.strip():
             flush_para(); flush_list()
@@ -121,7 +121,9 @@ def text_to_adf(text: str) -> dict:
             if not lst or lst["type"] != kind:
                 flush_list()
                 lst = {"type": kind, "content": []}
-            item = (bullet or numbered).group(1)
+                if numbered and int(numbered.group(1)) != 1:
+                    lst["attrs"] = {"order": int(numbered.group(1))}
+            item = bullet.group(1) if bullet else numbered.group(2)
             lst["content"].append({"type": "listItem", "content": [{"type": "paragraph", "content": _inline(item)}]})
         else:
             flush_list()

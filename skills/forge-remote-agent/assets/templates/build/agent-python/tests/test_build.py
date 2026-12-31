@@ -122,6 +122,12 @@ def test_markdown_to_adf():
     assert "one" in jira_tools.adf_to_text(doc) and "**" not in jira_tools.adf_to_text(doc)
 
 
+def test_numbering_continues_when_a_list_is_interrupted():
+    for text in ("1. a\n\n2. b", "1. a\n   - detail\n2. b"):
+        lists = [n for n in jira_tools.text_to_adf(text)["content"] if n["type"] == "orderedList"]
+        assert [n.get("attrs", {}).get("order", 1) for n in lists] == [1, 2]
+
+
 def test_model_call_retries_transient_errors(monkeypatch):
     from app import llm
     attempts = []
